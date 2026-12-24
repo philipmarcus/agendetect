@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isCloudEngineEnabled, recordCloudWaitlist } from '@/lib/cloud-engine';
 import { getRedis } from '@/lib/redis';
 import { getFallbackStore } from '@/lib/fallback-data';
 
@@ -38,6 +39,16 @@ export async function POST(request: Request) {
 
   const store = getFallbackStore();
   store.waitlist.unshift(record);
+
+  if (isCloudEngineEnabled()) {
+    const queueSize = await recordCloudWaitlist(record);
+    return NextResponse.json({
+      ok: true,
+      entry: record,
+      queue_size: queueSize,
+      demo_fallback: false,
+    });
+  }
 
   const redis = await getRedis();
   if (!redis) {

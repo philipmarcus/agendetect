@@ -1,3 +1,4 @@
+import { getCloudState, isCloudEngineEnabled } from '@/lib/cloud-engine';
 import { createRedisSubscriber } from '@/lib/redis';
 import { buildFallbackOverview } from '@/lib/fallback-data';
 
@@ -6,6 +7,122 @@ export const runtime = 'nodejs';
 
 export async function GET(request: Request) {
   const encoder = new TextEncoder();
+
+  if (isCloudEngineEnabled()) {
+    const stream = new ReadableStream({
+      async start(controller) {
+        let closed = false;
+        let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+        let pollTimer: ReturnType<typeof setInterval> | null = null;
+        let polling = false;
+
+        const safeEnqueue = (chunk: string) => {
+          if (closed) return;
+          try {
+            controller.enqueue(encoder.encode(chunk));
+          } catch {
+            closed = true;
+          }
+        };
+
+        const cleanup = () => {
+          if (closed) return;
+          closed = true;
+          if (heartbeatTimer) clearInterval(heartbeatTimer);
+          if (pollTimer) clearInterval(pollTimer);
+          try {
+            controller.close();
+          } catch {
+            // already closed
+          }
+        };
+
+        request.signal.addEventListener('abort', cleanup);
+
+        const initial = await getCloudState(true);
+        const seenEvents = new Set(initial.recent_events.map((e) => e.event_id));
+        const seenVerdicts = new Set(
+          initial.recent_verdicts.map((v) => `${v.session_id}_${v.ts_ms}`)
+        );
+        let lastPolicyJson = JSON.stringify(initial.policy);
+
+        safeEnqueue(
+          `data: ${JSON.stringify({
+            type: 'status',
+            payload: {
+              connected: true,
+              demo_fallback: false,
+              mode: 's3_serverless',
+              ts: Date.now(),
+            },
+          })}\n\n`
+        );
+
+        heartbeatTimer = setInterval(() => {
+          safeEnqueue(`: heartbeat ${Date.now()}\n\n`);
+        }, 15_000);
+
+        pollTimer = setInterval(async () => {
+          if (closed || polling) return;
+          polling = true;
+          try {
+            const state = await getCloudState(true);
+            if (closed) return;
+
+            const newEvents = state.recent_events
+              .filter((e) => !seenEvents.has(e.event_id))
+              .reverse();
+            for (const evt of newEvents) {
+              seenEvents.add(evt.event_id);
+              safeEnqueue(
+                `data: ${JSON.stringify({
+                  type: 'request',
+                  payload: evt,
+                })}\n\n`
+              );
+            }
+
+            const newVerdicts = state.recent_verdicts
+              .filter((v) => !seenVerdicts.has(`${v.session_id}_${v.ts_ms}`))
+              .reverse();
+            for (const v of newVerdicts) {
+              seenVerdicts.add(`${v.session_id}_${v.ts_ms}`);
+              safeEnqueue(
+                `data: ${JSON.stringify({
+                  type: 'verdict',
+                  payload: v,
+                })}\n\n`
+              );
+            }
+
+            const nextPolicyJson = JSON.stringify(state.policy);
+            if (nextPolicyJson !== lastPolicyJson) {
+              lastPolicyJson = nextPolicyJson;
+              safeEnqueue(
+                `data: ${JSON.stringify({
+                  type: 'policy',
+                  payload: state.policy,
+                })}\n\n`
+              );
+            }
+          } catch {
+            // ignore transient S3 poll error
+          } finally {
+            polling = false;
+          }
+        }, 2_000);
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      },
+    });
+  }
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -72,7 +189,6 @@ export async function GET(request: Request) {
           }
         });
       } catch {
-        // Redis unavailable -> emit gentle synthetic demo events marked demo_fallback: true
         sub.disconnect();
         const fallback = buildFallbackOverview();
         let idx = 0;

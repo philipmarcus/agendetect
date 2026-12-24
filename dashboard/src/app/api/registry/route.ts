@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getCloudState, isCloudEngineEnabled } from '@/lib/cloud-engine';
 import { getRedis } from '@/lib/redis';
 import { loadStaticPublicKeys } from '@/lib/ed25519';
 import { getFallbackStore } from '@/lib/fallback-data';
@@ -8,6 +9,15 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET() {
+  if (isCloudEngineEnabled()) {
+    const state = await getCloudState(false);
+    return NextResponse.json({
+      sites: state.registry.sites,
+      agents: state.registry.agents,
+      demo_fallback: false,
+    });
+  }
+
   const staticAgents = loadStaticPublicKeys();
   const store = getFallbackStore();
   const redis = await getRedis();

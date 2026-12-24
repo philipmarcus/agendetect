@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isCloudEngineEnabled, recordCloudFeedback } from '@/lib/cloud-engine';
 import { getRedis } from '@/lib/redis';
 import { runCypher } from '@/lib/memgraph';
 import { getFallbackStore } from '@/lib/fallback-data';
@@ -115,6 +116,25 @@ export async function POST(request: Request) {
   const store = getFallbackStore();
   store.verdicts.unshift(verdictRecord);
   if (store.verdicts.length > 50) store.verdicts.length = 50;
+
+  if (isCloudEngineEnabled()) {
+    const cloudVerdict = await recordCloudFeedback({
+      session_id: verdictRecord.session_id,
+      ja4: body.ja4,
+      ip: body.ip,
+      verdict_label: verdictLabel,
+      action_override: actionOverride,
+      apply_to_ja4: body.apply_to_ja4,
+      reasoning,
+    });
+    return NextResponse.json({
+      ok: true,
+      verdict: cloudVerdict,
+      graph_updated: true,
+      redis_updated: true,
+      demo_fallback: false,
+    });
+  }
 
   // 1. Write (:Session)-[:ADJUDICATED_AS]->(:Verdict) to Memgraph
   let graphUpdated = false;

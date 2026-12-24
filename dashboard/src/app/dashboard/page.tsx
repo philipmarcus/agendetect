@@ -48,6 +48,7 @@ import type {
   RegisteredSite,
   TrafficClassification,
   VerdictRecord,
+  WorkerStatusResponse,
 } from '@/lib/types';
 
 type DashboardTab = 'command' | 'policy' | 'registry';
@@ -176,6 +177,7 @@ export default function ControlPlaneDashboardPage() {
   } | null>(null);
 
   const [enforcingVerdictId, setEnforcingVerdictId] = useState<string | null>(null);
+  const [workerStatus, setWorkerStatus] = useState<WorkerStatusResponse | null>(null);
 
   const showToast = useCallback((text: string, tone: 'ok' | 'err' = 'ok') => {
     setToast({ text, tone });
@@ -230,12 +232,28 @@ export default function ControlPlaneDashboardPage() {
     }
   }, []);
 
+  const fetchWorkerStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/worker/status', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = (await res.json()) as WorkerStatusResponse;
+      setWorkerStatus(data);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   useEffect(() => {
     fetchOverview();
     fetchRegistry();
+    fetchWorkerStatus();
     const pollTimer = setInterval(fetchOverview, 10_000);
-    return () => clearInterval(pollTimer);
-  }, [fetchOverview, fetchRegistry]);
+    const workerTimer = setInterval(fetchWorkerStatus, 6_000);
+    return () => {
+      clearInterval(pollTimer);
+      clearInterval(workerTimer);
+    };
+  }, [fetchOverview, fetchRegistry, fetchWorkerStatus]);
 
   // Connect to /api/stream Server-Sent Events
   useEffect(() => {
@@ -537,7 +555,7 @@ export default function ControlPlaneDashboardPage() {
     return max;
   }, [overview?.timeline]);
 
-  const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL || 'https://demo.agendetect.com';
+  const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL || '/demo-store';
   const currentShadow = policyDraft?.shadow_mode ?? overview?.policy.shadow_mode ?? false;
 
   return (
@@ -591,6 +609,27 @@ export default function ControlPlaneDashboardPage() {
 
           {/* Right Operational Status & Controls */}
           <div className="relative flex flex-wrap items-center gap-2.5">
+            {/* RTX 3080 GPU Worker Live Heartbeat Badge */}
+            {workerStatus?.online ? (
+              <div
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 font-mono text-[11px] font-semibold text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.18)]"
+                title={`${workerStatus.gpu_name} (${workerStatus.worker_id}) • ${workerStatus.pending_jobs_count} queued`}
+              >
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                <span>
+                  RTX 3080 Worker: ONLINE ({workerStatus.ollama_model || 'gemma4:12b'})
+                </span>
+              </div>
+            ) : (
+              <div
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#0D121C] px-3 py-1.5 font-mono text-[11px] text-slate-400"
+                title="Outbound HTTPS RTX 3080 Ollama worker polling /api/worker/jobs"
+              >
+                <Cpu className="h-3.5 w-3.5 text-slate-500" />
+                <span>RTX Worker: Standby</span>
+              </div>
+            )}
+
             {/* Live SSE Connection Pulse */}
             <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#0D121C] px-3 py-1.5 font-mono text-[11px]">
               <span
@@ -634,7 +673,7 @@ export default function ControlPlaneDashboardPage() {
               rel="noreferrer"
               className="hidden items-center gap-1.5 rounded-lg border border-sky-400/25 bg-sky-400/10 px-2.5 py-1.5 font-mono text-[11px] text-sky-300 transition-colors hover:bg-sky-400/20 md:inline-flex"
             >
-              <span>demo.agendetect.com</span>
+              <span>Protected Demo Store</span>
               <ExternalLink className="h-3 w-3" />
             </a>
 
@@ -1150,6 +1189,11 @@ export default function ControlPlaneDashboardPage() {
                           </div>
 
                           <div className="flex items-center gap-2">
+                            {v.gpu_name && (
+                              <span className="hidden rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300 sm:inline-block">
+                                {v.gpu_name.replace('NVIDIA GeForce ', '')}
+                              </span>
+                            )}
                             <span className="rounded border border-violet-400/30 bg-violet-500/10 px-2 py-0.5 font-mono text-[10px] text-violet-300">
                               {v.model || 'gemma4:12b'} • {v.latency_ms}ms
                             </span>

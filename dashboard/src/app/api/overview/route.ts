@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getCloudOverview, isCloudEngineEnabled } from '@/lib/cloud-engine';
 import { getRedis } from '@/lib/redis';
 import {
   buildFallbackOverview,
@@ -77,6 +78,10 @@ function normalizeEvent(raw: Record<string, unknown>): RecentEvent {
 }
 
 export async function GET() {
+  if (isCloudEngineEnabled()) {
+    return NextResponse.json(await getCloudOverview());
+  }
+
   const redis = await getRedis();
   if (!redis) {
     return NextResponse.json(buildFallbackOverview());

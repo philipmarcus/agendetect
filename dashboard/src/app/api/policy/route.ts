@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getCloudState, isCloudEngineEnabled, updateCloudPolicy } from '@/lib/cloud-engine';
 import { getRedis } from '@/lib/redis';
 import {
   DEFAULT_POLICY,
@@ -23,6 +24,14 @@ function clamp(n: number, min: number, max: number): number {
 }
 
 export async function GET() {
+  if (isCloudEngineEnabled()) {
+    const state = await getCloudState(false);
+    return NextResponse.json({
+      policy: state.policy,
+      demo_fallback: false,
+    });
+  }
+
   const redis = await getRedis();
   if (!redis) {
     return NextResponse.json({
@@ -69,8 +78,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: 'Invalid JSON payload' }, { status: 400 });
   }
 
-  const redis = await getRedis();
-  let current = getFallbackStore().policy;
+  const cloudMode = isCloudEngineEnabled();
+  const redis = cloudMode ? null : await getRedis();
+  let current = cloudMode ? (await getCloudState(true)).policy : getFallbackStore().policy;
   if (redis) {
     try {
       const raw = await redis.hgetall('ag:config:policy');
@@ -148,6 +158,15 @@ export async function POST(request: Request) {
   };
 
   getFallbackStore().policy = structuredClone(updated);
+
+  if (cloudMode) {
+    await updateCloudPolicy(updated);
+    return NextResponse.json({
+      ok: true,
+      policy: updated,
+      demo_fallback: false,
+    });
+  }
 
   if (!redis) {
     return NextResponse.json({

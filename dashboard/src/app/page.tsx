@@ -158,7 +158,7 @@ export default function HomePage() {
     }
   };
 
-  const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL || 'https://demo.agendetect.com';
+  const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL || '/demo-store';
 
   return (
     <div className="min-h-screen bg-[#070A10] text-slate-100">

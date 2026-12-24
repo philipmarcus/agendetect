@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { isCloudEngineEnabled, registerCloudAgent } from '@/lib/cloud-engine';
 import { getRedis } from '@/lib/redis';
 import { mintEd25519Keypair, signRfc9421AgentRequest } from '@/lib/ed25519';
 import { getFallbackStore } from '@/lib/fallback-data';
@@ -79,10 +80,14 @@ export async function POST(request: Request) {
     private_seed_b64url: kp.private_seed_b64url,
   });
 
+  const reqHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
+  const proto = request.headers.get('x-forwarded-proto') || 'https';
+  const dynamicBase = reqHost ? `${proto}://${reqHost}` : 'https://agendetect.com';
+
   const targetBase =
     process.env.NEXT_PUBLIC_DEMO_URL ||
     process.env.NEXT_PUBLIC_EDGE_URL ||
-    'https://demo.agendetect.com';
+    (isCloudEngineEnabled() ? dynamicBase : 'https://demo.agendetect.com');
 
   const curlCommand = [
     `curl -i "${targetBase}${testPath}" \\`,
@@ -133,6 +138,24 @@ def signed_get(base_url: str, path_with_query: str):
 
 if __name__ == "__main__":
     print(signed_get("${targetBase}", "/api/v1/inspect"))`;
+
+  if (isCloudEngineEnabled()) {
+    await registerCloudAgent(publicRecord);
+    return NextResponse.json({
+      ok: true,
+      agent: publicRecord,
+      credentials: {
+        agent_id,
+        public_key_hex: kp.public_key_hex,
+        public_key_b64url: kp.public_key_b64url,
+        private_seed_hex: kp.private_seed_hex,
+        private_seed_b64url: kp.private_seed_b64url,
+      },
+      curl_command: curlCommand,
+      python_snippet: pythonSnippet,
+      demo_fallback: false,
+    });
+  }
 
   const redis = await getRedis();
   let demoFallback = true;

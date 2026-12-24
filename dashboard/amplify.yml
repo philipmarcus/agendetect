@@ -1,0 +1,18 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - if [ -d dashboard ]; then cd dashboard && npm ci; else npm ci; fi
+    build:
+      commands:
+        - if [ -d shared ] && [ -d dashboard ]; then cp -R shared dashboard/shared; fi
+        - if [ -d dashboard ]; then cd dashboard && npm run build; else npm run build; fi
+        - if [ -d shared ] && [ -d dashboard/.next/standalone ]; then cp -R shared dashboard/.next/standalone/shared; fi
+  artifacts:
+    baseDirectory: dashboard/.next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - dashboard/node_modules/**/*

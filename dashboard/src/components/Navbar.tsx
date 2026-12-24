@@ -40,7 +40,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL || 'https://demo.agendetect.com';
+  const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL || '/demo-store';
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#070A10]/85 backdrop-blur-md">

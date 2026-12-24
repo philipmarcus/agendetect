@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getCloudSubgraph, isCloudEngineEnabled } from '@/lib/cloud-engine';
 import { runCypher } from '@/lib/memgraph';
 import { buildFallbackSubgraph } from '@/lib/fallback-data';
 import type { GraphEdge, GraphNode, GraphNodeType, SubgraphResponse } from '@/lib/types';
@@ -152,6 +153,10 @@ export async function GET(request: Request) {
       ? focusParam.split(':').slice(1).join(':')
       : focusParam
     : null;
+
+  if (isCloudEngineEnabled()) {
+    return NextResponse.json(await getCloudSubgraph(rawFocus, typeParam));
+  }
 
   const internalToCanonical = new Map<string, string>();
   const nodesMap = new Map<string, GraphNode>();

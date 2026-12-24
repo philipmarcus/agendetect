@@ -2,9 +2,13 @@ import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://agendetect.com';
-  const edgeUrl = process.env.NEXT_PUBLIC_EDGE_URL || 'https://edge.agendetect.com';
+export async function GET(request: Request) {
+  const reqHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
+  const proto = request.headers.get('x-forwarded-proto') || 'https';
+  const originBase = reqHost ? `${proto}://${reqHost}` : 'https://agendetect.com';
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || originBase;
+  const edgeUrl = process.env.NEXT_PUBLIC_EDGE_URL || originBase;
 
   return NextResponse.json({
     protocol: 'agendetect-rfc9421-v1',

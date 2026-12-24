@@ -1,0 +1,37 @@
+# AgenDetect Outbound-Only Home RTX 3080 GPU Adjudicator Worker
+# Security Posture: ZERO inbound/exposed ports (no port-forwarding required).
+# Connects strictly outbound over HTTPS to AWS Amplify and locally to host Ollama (:11434).
+
+services:
+  rtx-adjudicator:
+    build:
+      context: .
+      dockerfile: adjudicator/Dockerfile
+    container_name: agendetect-rtx-worker
+    restart: unless-stopped
+    command: ["python", "-m", "adjudicator.outbound_worker"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - "${HOME}/.aws:/root/.aws:ro"
+    environment:
+      - CLOUD_API_URL=${CLOUD_API_URL:-https://main.d2k6koyki9kq5u.amplifyapp.com}
+      - WORKER_SHARED_SECRET=${WORKER_SHARED_SECRET:-ag_rtx_worker_2026_9c4e1b}
+      - WORKER_ID=${WORKER_ID:-rtx3080-home-192}
+      - WORKER_GPU_NAME=${WORKER_GPU_NAME:-NVIDIA GeForce RTX 3080 (10GB)}
+      - POLL_INTERVAL_SEC=${POLL_INTERVAL_SEC:-3.0}
+      - AUTO_SIMULATE=${AUTO_SIMULATE:-1}
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-gemma4:12b}
+      - OLLAMA_FALLBACK_MODEL=${OLLAMA_FALLBACK_MODEL:-llama3.1:8b}
+      - LLM_TIMEOUT_SEC=${LLM_TIMEOUT_SEC:-25.0}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

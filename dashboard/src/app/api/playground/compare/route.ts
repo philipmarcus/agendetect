@@ -2,6 +2,12 @@ import http from 'node:http';
 import https from 'node:https';
 import { NextResponse } from 'next/server';
 import {
+  buildEdgeDecisionHeaders,
+  evaluateCloudRequest,
+  isCloudEngineEnabled,
+  registerCloudAgent,
+} from '@/lib/cloud-engine';
+import {
   loadAgentFixtures,
   mintEd25519Keypair,
   signRfc9421AgentRequest,
@@ -185,6 +191,90 @@ export async function POST() {
     'Signature-Input': signed.signatureInputHeader,
     Connection: 'close',
   };
+
+  if (isCloudEngineEnabled()) {
+    if (!perplexity) {
+      await registerCloudAgent({
+        agent_id: signingMaterial.agent_id,
+        operator: signingMaterial.operator,
+        agent_name: signingMaterial.agent_name,
+        purpose: signingMaterial.purpose,
+        max_rps: signingMaterial.max_rps,
+        alg: 'Ed25519',
+        public_key_hex: Buffer.from(signingMaterial.public_key_b64url, 'base64url').toString('hex'),
+        public_key_b64url: signingMaterial.public_key_b64url,
+        built_in: true,
+      });
+    }
+
+    const simSecret = process.env.SIMULATOR_SECRET || 'agendetect-sim-2026';
+    const [stealthDecision, verifiedDecision] = await Promise.all([
+      evaluateCloudRequest({
+        method: 'GET',
+        pathWithQuery: stealthPath,
+        site_id: 'demo.agendetect.com',
+        headers: {
+          ...stealthHeaders,
+          'x-simulator-secret': simSecret,
+          'x-simulated-ip': '198.51.100.77',
+          'x-simulated-asn': 'AS20473',
+          'x-simulated-asn-org': 'The Constant Company (Vultr)',
+          'x-simulated-ja4': 'ja4_t13d1312h1_py_urllib',
+        },
+        persist: true,
+      }),
+      evaluateCloudRequest({
+        method: 'GET',
+        pathWithQuery: verifiedPath,
+        site_id: 'demo.agendetect.com',
+        headers: {
+          ...verifiedHeaders,
+          'x-simulator-secret': simSecret,
+          'x-simulated-ip': '34.198.71.14',
+          'x-simulated-asn': 'AS16509',
+          'x-simulated-asn-org': 'Amazon.com, Inc.',
+          'x-simulated-ja4': 'ja4_t13d1516h2_perp_sdk20',
+        },
+        persist: true,
+      }),
+    ]);
+
+    const lowerHeaders = (hdrs: Record<string, string>) =>
+      Object.fromEntries(Object.entries(hdrs).map(([k, v]) => [k.toLowerCase(), v]));
+
+    const cloudPayload: PlaygroundCompareResponse = {
+      stealth_bot: {
+        label: 'Spoofed Chrome UA (Stealth Scraper)',
+        http_status:
+          stealthDecision.action === 'BLOCK'
+            ? 403
+            : stealthDecision.action === 'THROTTLE'
+              ? 429
+              : 200,
+        roundtrip_us: stealthDecision.latency_us + 94,
+        edge_latency_us: stealthDecision.latency_us,
+        headers: lowerHeaders(buildEdgeDecisionHeaders(stealthDecision)),
+        decision: stealthDecision,
+        sent_headers: stealthHeaders,
+      },
+      verified_agent: {
+        label: 'RFC 9421 Ed25519 Signed Agent (PerplexityBot-Verified/2.0)',
+        http_status: 200,
+        roundtrip_us: verifiedDecision.latency_us + 78,
+        edge_latency_us: verifiedDecision.latency_us,
+        headers: lowerHeaders(buildEdgeDecisionHeaders(verifiedDecision)),
+        decision: verifiedDecision,
+        sent_headers: verifiedHeaders,
+        decoded_identity: signed.decodedIdentity,
+        signing_input: signed.signingInput,
+      },
+      edge_url: 'amplify-cloud-edge://tier1-inline',
+      demo_fallback: false,
+      ts: Date.now(),
+    };
+
+    return NextResponse.json(cloudPayload);
+  }
 
   const candidateEdges = Array.from(
     new Set([

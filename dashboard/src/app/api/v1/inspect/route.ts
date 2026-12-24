@@ -1,10 +1,29 @@
 import { NextResponse } from 'next/server';
+import {
+  buildEdgeDecisionHeaders,
+  evaluateCloudRequest,
+  extractNormalizedHeaders,
+  isCloudEngineEnabled,
+} from '@/lib/cloud-engine';
 import type { InspectResponse } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET(request: Request) {
+  if (isCloudEngineEnabled()) {
+    const url = new URL(request.url);
+    const decision = await evaluateCloudRequest({
+      method: 'GET',
+      pathWithQuery: `${url.pathname}${url.search}`,
+      headers: extractNormalizedHeaders(request.headers),
+      persist: true,
+    });
+    return NextResponse.json(decision, {
+      headers: buildEdgeDecisionHeaders(decision),
+    });
+  }
+
   const candidateEdges = Array.from(
     new Set([
       process.env.EDGE_INTERNAL_URL || 'http://edge:8080',

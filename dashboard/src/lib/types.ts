@@ -104,6 +104,66 @@ export interface VerdictRecord {
   ip?: string;
   ja4?: string;
   sample_paths?: string[];
+  worker_id?: string;
+  gpu_name?: string;
+  job_id?: string;
+}
+
+export interface WorkerHeartbeat {
+  online: boolean;
+  worker_id: string;
+  gpu_name: string;
+  ollama_model: string;
+  last_poll_ms: number;
+}
+
+export interface WorkerStatusResponse {
+  online: boolean;
+  worker_id: string;
+  gpu_name: string;
+  ollama_model: string;
+  last_poll_ms: number;
+  pending_jobs_count: number;
+  tier3_adjudications: number;
+}
+
+export interface PendingGpuJob {
+  job_id: string;
+  session_id: string;
+  site_id: string;
+  risk_score: number;
+  status: 'pending' | 'leased';
+  created_ms: number;
+  lease_expires_ms?: number;
+  leased_by?: string;
+  context: {
+    ip: string;
+    asn: string;
+    asn_org: string;
+    is_hosting?: boolean;
+    ja4: string;
+    device_fp?: string;
+    ua: string;
+    trigger_reason: string;
+    reasons: string[];
+    sample_paths: string[];
+    hits?: Array<{
+      path: string;
+      method: string;
+      status: number;
+      ts_ms: number;
+      latency_us: number;
+    }>;
+    has_telemetry?: boolean;
+    request_count: number;
+    cadence_ms?: number;
+    pointer_entropy: number;
+    scroll_entropy: number;
+    webdriver: boolean;
+    software_gl: boolean;
+    header_consistency: number;
+    graph_summary: string;
+  };
 }
 
 export type GraphNodeType =
