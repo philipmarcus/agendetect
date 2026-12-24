@@ -1,0 +1,11 @@
+{
+  "name": "@agendetect/demo-target",
+  "version": "1.0.0",
+  "description": "Meridian Compute & Research — Protected AI Hardware Storefront & Research Publisher (demo.agendetect.com)",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "keys": [
+    {
+      "agent_id": "ag_perplexity_verified",
+      "operator": "Perplexity AI",
+      "agent_name": "PerplexityBot-Verified/2.0",
+      "purpose": "rag_grounding",
+      "max_rps": 15,
+      "contact": "https://perplexity.ai/bot",
+      "alg": "Ed25519",
+      "public_key_hex": "148c9ebde188502e37450b79dc9e2f5c4bca961eeb925ba7cf19cf2f4baa1c62",
+      "public_key_b64url": "FIyeveGIUC43RQt53J4vXEvKlh7rklunzxnPL0uqHGI",
+      "private_seed_hex": "4690a7202c0d6d2c84e6ac1850cc4d8164b2326342ceb2b1f3dfcaee3924fef7",
+      "private_seed_b64url": "RpCnICwNbSyE5qwYUMxNgWSyMmNCzrKx89_K7jkk_vc"
+    },
+    {
+      "agent_id": "ag_anthropic_research",
+      "operator": "Anthropic",
+      "agent_name": "Claude-Research-Agent/1.4",
+      "purpose": "user_delegated_browsing",
+      "max_rps": 10,
+      "contact": "https://anthropic.com/agents",
+      "alg": "Ed25519",
+      "public_key_hex": "95e2cebccb21428e6eb81a2f396426d8f9ff6fb5cd189dd5ab3d42a82cfdeaff",
+      "public_key_b64url": "leLOvMshQo5uuBovOWQm2Pn_b7XNGJ3Vqz1CqCz96v8",
+      "private_seed_hex": "886424c0d7bd0b709ca70fc7b2c8bd20ab0900ccf07de8f8af3040f1ddd98871",
+      "private_seed_b64url": "iGQkwNe9C3Ccpw_Hssi9IKsJAMzwfej4rzBA8d3ZiHE"
+    },
+    {
+      "agent_id": "ag_shopcopilot",
+      "operator": "ShopCopilot Labs",
+      "agent_name": "ShopCopilot-PriceCheck/3.1",
+      "purpose": "commerce_comparison",
+      "max_rps": 8,
+      "contact": "https://agendetect.com/docs#verified-agents",
+      "alg": "Ed25519",
+      "public_key_hex": "6236afe6ca59911aa21f752406754789f8f948f37ce279214be2bd63c665c7db",
+      "public_key_b64url": "Yjav5spZkRqiH3UkBnVHifj5SPN84nkhS-K9Y8Zlx9s",
+      "private_seed_hex": "3dfd7b673a922ba6a690a331ce0757578a1f27280a4d2c82c7727b9587d79866",
+      "private_seed_b64url": "Pf17ZzqSK6amkKMxzgdXV4ofJygKTSyCx3J7lYfXmGY"
+    }
+  ]
+}

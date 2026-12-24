@@ -1,0 +1,83 @@
+{
+	email admin@agendetect.com
+}
+
+# Primary Startup Website & Control Plane
+agendetect.com, www.agendetect.com, app.agendetect.com {
+	encode zstd gzip
+
+	@www host www.agendetect.com
+	redir @www https://agendetect.com{uri} permanent
+
+	# Forward telemetry & live visitor inspection through Tier 1 Fast Edge
+	handle /_ag/* {
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up X-HTTP-Proto {proto}
+			header_up X-Site-ID agendetect.com
+		}
+	}
+
+	handle /api/v1/inspect {
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up X-HTTP-Proto {proto}
+			header_up X-Site-ID agendetect.com
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3100 {
+			header_up X-Real-IP {remote_host}
+			header_up X-HTTP-Proto {proto}
+		}
+	}
+}
+
+# Dedicated Edge Decision & Beacon Ingress Domain for Customer Websites
+edge.agendetect.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080 {
+		header_up X-Real-IP {remote_host}
+		header_up X-HTTP-Proto {proto}
+	}
+}
+
+# Protected Demo Publisher & Catalog Target (Routed 100% through Tier 1 Fast Edge)
+demo.agendetect.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080 {
+		header_up X-Real-IP {remote_host}
+		header_up X-HTTP-Proto {proto}
+		header_up X-Site-ID demo.agendetect.com
+	}
+}
+
+# Direct LAN HTTP fallback on 192.168.0.192:80 for instant local testing before router port-forward
+http://192.168.0.192, http://localhost {
+	encode zstd gzip
+
+	handle /_ag/* {
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up X-HTTP-Proto {proto}
+			header_up X-Site-ID agendetect.com
+		}
+	}
+
+	handle /demo* {
+		uri strip_prefix /demo
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up X-HTTP-Proto {proto}
+			header_up X-Site-ID demo.agendetect.com
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3100 {
+			header_up X-Real-IP {remote_host}
+			header_up X-HTTP-Proto {proto}
+		}
+	}
+}

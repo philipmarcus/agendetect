@@ -1,0 +1,168 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: agendetect-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "2gb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - agendetect_net
+
+  memgraph:
+    image: memgraph/memgraph:latest
+    container_name: agendetect-memgraph
+    restart: unless-stopped
+    command: ["--bolt-port=7687", "--memory-limit=4096", "--storage-snapshot-interval-sec=300"]
+    ports:
+      - "127.0.0.1:7687:7687"
+    volumes:
+      - memgraph_data:/var/lib/memgraph
+    networks:
+      - agendetect_net
+
+  demo-target:
+    build:
+      context: ./demo-target
+      dockerfile: Dockerfile
+    container_name: agendetect-demo-target
+    restart: unless-stopped
+    environment:
+      - PORT=8085
+      - EDGE_PUBLIC_URL=${EDGE_PUBLIC_URL:-https://demo.agendetect.com}
+    ports:
+      - "127.0.0.1:8085:8085"
+    networks:
+      - agendetect_net
+
+  edge:
+    build:
+      context: .
+      dockerfile: edge/Dockerfile
+    container_name: agendetect-edge
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      demo-target:
+        condition: service_started
+    environment:
+      - PORT=8080
+      - REDIS_ADDR=redis:6379
+      - UPSTREAM_URL=http://demo-target:8085
+      - AGENT_KEYS_PATH=/app/shared/agent-keys.public.json
+      - SDK_BUNDLE_PATH=/app/sdk/dist/agent-guard.js
+      - SIMULATOR_SECRET=${SIMULATOR_SECRET:-ag_sim_internal_9f4e2d1a}
+      - DEFAULT_SITE_ID=demo.agendetect.com
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - agendetect_net
+
+  graph-worker:
+    build:
+      context: .
+      dockerfile: graph/Dockerfile
+    container_name: agendetect-graph-worker
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      memgraph:
+        condition: service_started
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - MEMGRAPH_HOST=memgraph
+      - MEMGRAPH_PORT=7687
+      - SCORING_INTERVAL_SEC=3
+    networks:
+      - agendetect_net
+
+  adjudicator:
+    build:
+      context: .
+      dockerfile: adjudicator/Dockerfile
+    container_name: agendetect-adjudicator
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      memgraph:
+        condition: service_started
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - MEMGRAPH_HOST=memgraph
+      - MEMGRAPH_PORT=7687
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-gemma4:12b}
+      - OLLAMA_FALLBACK_MODEL=${OLLAMA_FALLBACK_MODEL:-llama3.1:8b}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    networks:
+      - agendetect_net
+
+  simulator:
+    build:
+      context: .
+      dockerfile: simulator/Dockerfile
+    container_name: agendetect-simulator
+    restart: unless-stopped
+    depends_on:
+      edge:
+        condition: service_started
+    environment:
+      - EDGE_BASE_URL=http://edge:8080
+      - SIMULATOR_SECRET=${SIMULATOR_SECRET:-ag_sim_internal_9f4e2d1a}
+      - AGENT_FIXTURES_PATH=/app/shared/agent-keys.demo-fixtures.json
+      - SIM_RPS=${SIM_RPS:-2.5}
+    networks:
+      - agendetect_net
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    container_name: agendetect-dashboard
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      memgraph:
+        condition: service_started
+      edge:
+        condition: service_started
+    environment:
+      - PORT=3100
+      - HOSTNAME=0.0.0.0
+      - REDIS_URL=redis://redis:6379/0
+      - MEMGRAPH_HOST=memgraph
+      - MEMGRAPH_PORT=7687
+      - EDGE_INTERNAL_URL=http://edge:8080
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://agendetect.com}
+      - NEXT_PUBLIC_EDGE_URL=${NEXT_PUBLIC_EDGE_URL:-https://edge.agendetect.com}
+      - NEXT_PUBLIC_DEMO_URL=${NEXT_PUBLIC_DEMO_URL:-https://demo.agendetect.com}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-agendetect-admin-2026}
+      - AGENT_FIXTURES_PATH=/app/shared/agent-keys.demo-fixtures.json
+    ports:
+      - "127.0.0.1:3100:3100"
+    networks:
+      - agendetect_net
+
+volumes:
+  redis_data:
+  memgraph_data:
+
+networks:
+  agendetect_net:
+    driver: bridge

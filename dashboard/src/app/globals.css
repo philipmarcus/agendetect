@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-obsidian: #070a10;
+  --bg-panel: #0d121c;
+  --bg-elevated: #111826;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --c-human: #38bdf8;
+  --c-verified: #10b981;
+  --c-stealth: #f59e0b;
+  --c-swarm: #f43f5e;
+  --c-verdict: #a78bfa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #070a10;
+  color: #e2e8f0;
+  color-scheme: dark;
+}
+
+body {
+  background-color: #070a10;
+  color: #e2e8f0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+.bg-cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.panel-card {
+  background-color: #0d121c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.panel-card-hover {
+  background-color: #0d121c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.panel-card-hover:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background-color: #101725;
+}
+
+/* Custom precision dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070a10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Range slider precision styling */
+input[type='range'] {
+  accent-color: #10b981;
+}

@@ -1,0 +1,33 @@
+import type { Metadata } from 'next';
+import './globals.css';
+
+export const metadata: Metadata = {
+  title: 'AgenDetect — Traffic Intelligence & Governance for the Agentic Web',
+  description:
+    'Sub-10ms 3-tier detection distinguishing Humans, RFC-9421 Verified AI Agents, Stealth Crawlers, and Rotating Scraper Swarms without CAPTCHAs.',
+  icons: {
+    icon: '/favicon.svg',
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className="dark">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen bg-[#070A10] text-slate-100 antialiased selection:bg-emerald-500/25 selection:text-emerald-200">
+        {children}
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@agendetect/sdk",
+  "version": "1.0.0",
+  "description": "AgenDetect lightweight browser telemetry beacon (<4KB gzipped) and RFC 9421 Ed25519 agent self-identification signers",
+  "type": "module",
+  "main": "./dist/agent-guard.js",
+  "exports": {
+    ".": "./dist/agent-guard.js",
+    "./signer": "./node/agendetect-signer.mjs"
+  },
+  "files": [
+    "dist",
+    "src",
+    "node",
+    "python"
+  ],
+  "scripts": {
+    "build": "node --no-warnings scripts/build.mjs",
+    "test": "npm run build && node test/sdk.test.mjs"
+  }
+}
