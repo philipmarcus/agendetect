@@ -306,7 +306,21 @@ class AdjudicatorWorker:
         )
         return verdict_record
 
+    def _remote_gpu_online(self) -> bool:
+        try:
+            raw = self.redis.get("ag:worker:heartbeat")
+            if not raw:
+                return False
+            hb = json.loads(raw)
+            last_ms = int(hb.get("last_poll_ms") or 0)
+            return last_ms > 0 and (int(time.time() * 1000) - last_ms) < 40000
+        except Exception:
+            return False
+
     def _consume_batch(self, stream_cursor: str = ">") -> int:
+        if stream_cursor == ">" and self._remote_gpu_online():
+            time.sleep(2.0)
+            return 0
         response = self.redis.xreadgroup(
             groupname=GROUP_NAME,
             consumername=self.consumer_name,

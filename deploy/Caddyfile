@@ -9,7 +9,7 @@ agendetect.com, www.agendetect.com, app.agendetect.com {
 	@www host www.agendetect.com
 	redir @www https://agendetect.com{uri} permanent
 
-	# Forward telemetry & live visitor inspection through Tier 1 Fast Edge
+	# Forward telemetry, beacon JS, and Tier 1 Fast Edge Decision API directly to Go Edge (:8080)
 	handle /_ag/* {
 		reverse_proxy 127.0.0.1:8080 {
 			header_up X-Real-IP {remote_host}
@@ -23,6 +23,23 @@ agendetect.com, www.agendetect.com, app.agendetect.com {
 			header_up X-Real-IP {remote_host}
 			header_up X-HTTP-Proto {proto}
 			header_up X-Site-ID agendetect.com
+		}
+	}
+
+	handle /api/v1/evaluate {
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up X-HTTP-Proto {proto}
+			header_up X-Site-ID agendetect.com
+		}
+	}
+
+	# Zero-buffering Server-Sent Events stream
+	handle /api/stream {
+		reverse_proxy 127.0.0.1:3100 {
+			flush_interval -1
+			header_up X-Real-IP {remote_host}
+			header_up X-HTTP-Proto {proto}
 		}
 	}
 
@@ -43,7 +60,7 @@ edge.agendetect.com {
 	}
 }
 
-# Protected Demo Publisher & Catalog Target (Routed 100% through Tier 1 Fast Edge)
+# Protected Demo Publisher & Catalog Target (Routed 100% through Go Tier 1 Fast Edge -> Meridian Storefront)
 demo.agendetect.com {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:8080 {
@@ -53,8 +70,8 @@ demo.agendetect.com {
 	}
 }
 
-# Direct LAN HTTP fallback on 192.168.0.192:80 for instant local testing before router port-forward
-http://192.168.0.192, http://localhost {
+# Direct IP HTTP check endpoint for pre-cutover smoke testing
+http://52.25.121.161, http://127.0.0.1, http://localhost {
 	encode zstd gzip
 
 	handle /_ag/* {
@@ -62,15 +79,6 @@ http://192.168.0.192, http://localhost {
 			header_up X-Real-IP {remote_host}
 			header_up X-HTTP-Proto {proto}
 			header_up X-Site-ID agendetect.com
-		}
-	}
-
-	handle /demo* {
-		uri strip_prefix /demo
-		reverse_proxy 127.0.0.1:8080 {
-			header_up X-Real-IP {remote_host}
-			header_up X-HTTP-Proto {proto}
-			header_up X-Site-ID demo.agendetect.com
 		}
 	}
 

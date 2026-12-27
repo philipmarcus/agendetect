@@ -41,4 +41,7 @@ dns:
 	./deploy/route53-sync.sh
 
 deploy:
+	./deploy/deploy-aws-vm.sh
+
+deploy-lan:
 	./deploy/deploy-remote.sh
