@@ -12,6 +12,9 @@ services:
     command: ["python", "-m", "adjudicator.outbound_worker"]
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
     volumes:
       - "${HOME}/.aws:/root/.aws:ro"
     environment:
