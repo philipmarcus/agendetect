@@ -99,8 +99,12 @@ export default function HomePage() {
       (totals?.unverified_agent || 0) +
       (totals?.scraper_swarm || 0) || 1;
 
-  const pct = (val: number | undefined) =>
+  const barWidth = (val: number | undefined) =>
     Math.max(4, Math.round(((val || 0) / sumClasses) * 100));
+
+  const humanPct = totals ? Math.round(((totals.human || 0) / sumClasses) * 100) : 45;
+  const trustedPct = totals ? Math.round(((totals.verified_agent || 0) / sumClasses) * 100) : 20;
+  const unwantedPct = totals ? Math.max(0, 100 - humanPct - trustedPct) : 35;
 
   const submitWaitlist = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -211,27 +215,19 @@ export default function HomePage() {
 
               <div className="rounded-xl border border-white/[0.06] bg-[#070A10] p-3.5">
                 <div className="text-xs text-slate-400">Real Humans</div>
-                <div className="mt-1 text-2xl font-bold text-[#38BDF8]">
-                  {totals ? `${pct(totals.human)}%` : '43%'}
-                </div>
+                <div className="mt-1 text-2xl font-bold text-[#38BDF8]">{humanPct}%</div>
                 <div className="mt-0.5 text-[11px] text-slate-400">Instant access</div>
               </div>
 
               <div className="rounded-xl border border-white/[0.06] bg-[#070A10] p-3.5">
                 <div className="text-xs text-slate-400">Trusted AI</div>
-                <div className="mt-1 text-2xl font-bold text-emerald-400">
-                  {totals ? `${pct(totals.verified_agent)}%` : '20%'}
-                </div>
+                <div className="mt-1 text-2xl font-bold text-emerald-400">{trustedPct}%</div>
                 <div className="mt-0.5 text-[11px] text-slate-400">Allowed &amp; paced</div>
               </div>
 
               <div className="rounded-xl border border-white/[0.06] bg-[#070A10] p-3.5">
                 <div className="text-xs text-slate-400">Unwanted Bots</div>
-                <div className="mt-1 text-2xl font-bold text-rose-400">
-                  {totals
-                    ? `${pct(totals.unverified_agent) + pct(totals.scraper_swarm)}%`
-                    : '37%'}
-                </div>
+                <div className="mt-1 text-2xl font-bold text-rose-400">{unwantedPct}%</div>
                 <div className="mt-0.5 text-[11px] text-slate-400">Filtered automatically</div>
               </div>
             </div>
@@ -239,19 +235,19 @@ export default function HomePage() {
             <div className="mt-5">
               <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/[0.05]">
                 <div
-                  style={{ width: `${totals ? pct(totals.human) : 43}%` }}
+                  style={{ width: `${totals ? barWidth(totals.human) : 45}%` }}
                   className="bg-[#38BDF8] transition-all duration-500"
                 />
                 <div
-                  style={{ width: `${totals ? pct(totals.verified_agent) : 20}%` }}
+                  style={{ width: `${totals ? barWidth(totals.verified_agent) : 20}%` }}
                   className="bg-[#10B981] transition-all duration-500"
                 />
                 <div
-                  style={{ width: `${totals ? pct(totals.unverified_agent) : 15}%` }}
+                  style={{ width: `${totals ? barWidth(totals.unverified_agent) : 15}%` }}
                   className="bg-[#F59E0B] transition-all duration-500"
                 />
                 <div
-                  style={{ width: `${totals ? pct(totals.scraper_swarm) : 22}%` }}
+                  style={{ width: `${totals ? barWidth(totals.scraper_swarm) : 20}%` }}
                   className="bg-[#F43F5E] transition-all duration-500"
                 />
               </div>

@@ -20,11 +20,11 @@ ProfileCategory = Literal[
 ]
 
 PROFILE_WEIGHTS: list[tuple[ProfileCategory, float]] = [
-    ("human", 0.40),
+    ("human", 0.58),
     ("verified_agent", 0.22),
-    ("unverified_stealth_3a", 0.13),
-    ("unverified_stealth_3b", 0.07),
-    ("scraper_swarm", 0.18),
+    ("unverified_stealth_3a", 0.05),
+    ("unverified_stealth_3b", 0.04),
+    ("scraper_swarm", 0.11),
 ]
 
 HUMAN_PATHS: list[str] = [
@@ -381,7 +381,7 @@ class TrafficProfileGenerator:
             ip=state.node.ip,
             asn=state.node.asn,
             asn_org=state.node.asn_org,
-            ja4=state.browser.ja4,
+            ja4=f"{state.browser.ja4}_{state.device_fp[-4:]}",
             device_fp=state.device_fp,
             session_id=state.session_id,
         )
