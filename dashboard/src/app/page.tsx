@@ -5,20 +5,12 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Bot,
-  BrainCircuit,
   Check,
   CheckCircle2,
-  Cpu,
-  ExternalLink,
-  FileCode2,
-  GitBranch,
-  KeyRound,
-  Layers,
-  Lock,
-  Network,
-  Shield,
+  Eye,
   ShieldAlert,
   ShieldCheck,
+  Sliders,
   Sparkles,
   Users,
   Zap,
@@ -28,66 +20,55 @@ import { VisitorSandbox } from '@/components/VisitorSandbox';
 import { CodeBlock } from '@/components/CodeBlock';
 import type { OverviewResponse } from '@/lib/types';
 
-const TIER_DETAILS = [
+const TRAFFIC_CARDS = [
   {
-    id: 'tier1',
-    badge: 'TIER 1 • SYNCHRONOUS INLINE GATE',
-    title: 'Go Fast Edge (<5ms P99, ~480µs Hot Cache)',
-    color: '#10B981',
-    metrics: ['~480 µs avg latency', 'Ed25519 RFC 9421 verify', 'JA4 + HTTP/2 frame audit'],
-    summary:
-      'Written in zero-allocation Go on the ingress path. Evaluates TLS JA4 fingerprints, Sec-Fetch header coherence, sliding-window Redis token buckets, and cryptographic Ed25519 Agent-Signature headers before forwarding upstream.',
-    actions: [
-      'ALLOW — Clean human browsers & verified within-budget AI agents pass immediately',
-      'SERVE_LITE — Injects X-AgenDetect-Mode: lite so origins serve token-efficient Markdown (85% less egress)',
-      'THROTTLE — Applies configurable tarpit_ms delay + RFC-9421 Link policy header',
-      'CHALLENGE — Lightweight JS execution handshake (/_ag/agent-guard.js), zero third-party CAPTCHAs',
-      'BLOCK — Immediate HTTP 403 at edge for confirmed rotating scraper swarms & honeypot hits',
-    ],
+    title: 'Real Customers',
+    tag: 'Let right in',
+    color: 'text-sky-300 border-sky-400/25 bg-sky-400/10',
+    icon: Users,
+    iconColor: 'text-sky-400',
+    description:
+      'Real shoppers and readers get instant access with zero CAPTCHAs, puzzles, or annoying popups.',
   },
   {
-    id: 'tier2',
-    badge: 'TIER 2 • STREAMING GRAPH INTELLIGENCE',
-    title: 'Memgraph Real-Time Entity & Swarm Fan-Out Graph',
-    color: '#38BDF8',
-    metrics: ['3s continuous scoring loop', '8 entity node labels', '2-hop fan-out detection'],
-    summary:
-      'Consumes the async ag:events Redis Stream and resolves every HTTP request & browser telemetry beacon into a live property graph connecting Sessions, IPs, ASNs, JA4Fingerprints, DeviceFingerprints, AgentIdentities, and Endpoints.',
-    actions: [
-      'Detects distributed residential/datacenter scraper swarms rotating 20+ IPs behind identical JA4 or SwiftShader WebGL hashes',
-      'Pushes updated risk scores & cluster block rules directly into Redis Hot Cache (TTL 1800s)',
-      'Routes only ambiguous middle-band sessions (risk 0.40–0.75) to the Tier 3 GPU Adjudicator queue',
-    ],
+    title: 'Trusted AI Assistants',
+    tag: 'Welcome on your terms',
+    color: 'text-emerald-300 border-emerald-400/25 bg-emerald-400/10',
+    icon: Bot,
+    iconColor: 'text-emerald-400',
+    description:
+      'Stay visible in ChatGPT, Perplexity, Claude, and shopping assistants—while setting fair speed limits and serving lightweight pages that cut server costs by 85%.',
   },
   {
-    id: 'tier3',
-    badge: 'TIER 3 • OFF-CRITICAL-PATH GPU REASONING',
-    title: 'RTX-Accelerated Async LLM Adjudicator (0.40–0.75 Band)',
-    color: '#A78BFA',
-    metrics: ['0ms impact on user latency', 'gemma4:12b / Ollama GPU', 'Structured JSON verdicts'],
-    summary:
-      'Evaluates ambiguous sessions asynchronously—correlating URL traversal cadence, query intent, telemetry entropy, and 2-hop Memgraph neighborhood context to separate privacy-VPN humans from stealth autonomous crawlers.',
-    actions: [
-      'Emits strict JSON schema: {classification, confidence, reasoning, rule_hint}',
-      'Writes (:Session)-[:ADJUDICATED_AS]->(:Verdict) provenance edges back into Memgraph',
-      'Streams live explainable reasoning & 1-click "Enforce Rule" actions to the Control Plane',
-    ],
+    title: 'Disguised Bots',
+    tag: 'Slow down or filter',
+    color: 'text-amber-300 border-amber-400/25 bg-amber-400/10',
+    icon: Eye,
+    iconColor: 'text-amber-400',
+    description:
+      'Spot automated scripts pretending to be regular Chrome or Safari browsers before they copy your catalog or pricing.',
+  },
+  {
+    title: 'Scraper Swarms',
+    tag: 'Block automatically',
+    color: 'text-rose-300 border-rose-400/25 bg-rose-400/10',
+    icon: ShieldAlert,
+    iconColor: 'text-rose-400',
+    description:
+      'Stop aggressive scraper networks cold—even when they rotate across dozens of different IP addresses.',
   },
 ];
 
 export default function HomePage() {
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
-  const [selectedTier, setSelectedTier] = useState<number>(0);
 
-  // Waitlist state
   const [email, setEmail] = useState('');
   const [domain, setDomain] = useState('');
-  const [monthlyReqs, setMonthlyReqs] = useState('1m-10m');
+  const [monthlyReqs, setMonthlyReqs] = useState('250k-1m');
   const [waitlistStatus, setWaitlistStatus] = useState<{
     submitting: boolean;
     done: boolean;
     error: string | null;
-    queueSize?: number;
   }>({ submitting: false, done: false, error: null });
 
   useEffect(() => {
@@ -104,7 +85,7 @@ export default function HomePage() {
       }
     };
     fetchOverview();
-    const timer = setInterval(fetchOverview, 8000);
+    const timer = setInterval(fetchOverview, 10000);
     return () => {
       active = false;
       clearInterval(timer);
@@ -119,7 +100,7 @@ export default function HomePage() {
       (totals?.scraper_swarm || 0) || 1;
 
   const pct = (val: number | undefined) =>
-    Math.max(3, Math.round(((val || 0) / sumClasses) * 100));
+    Math.max(4, Math.round(((val || 0) / sumClasses) * 100));
 
   const submitWaitlist = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,21 +120,16 @@ export default function HomePage() {
         setWaitlistStatus({
           submitting: false,
           done: false,
-          error: data.error || 'Unable to submit signup.',
+          error: data.error || 'Could not submit right now.',
         });
         return;
       }
-      setWaitlistStatus({
-        submitting: false,
-        done: true,
-        error: null,
-        queueSize: data.queue_size,
-      });
+      setWaitlistStatus({ submitting: false, done: true, error: null });
     } catch {
       setWaitlistStatus({
         submitting: false,
         done: false,
-        error: 'Network error submitting waitlist request.',
+        error: 'Network error—please try again.',
       });
     }
   };
@@ -164,8 +140,8 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#070A10] text-slate-100">
       <Navbar />
 
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-white/[0.08] bg-cyber-grid pt-16 pb-20 sm:pt-20">
+      {/* HERO */}
+      <section className="relative overflow-hidden border-b border-white/[0.08] pt-16 pb-20 sm:pt-24">
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-40"
           style={{
@@ -174,121 +150,92 @@ export default function HomePage() {
           }}
         />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-4xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-[#0D121C] px-3.5 py-1.5 font-mono text-xs text-emerald-300">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-              <span>SUB-MILLISECOND GO EDGE • MEMGRAPH FAN-OUT • RFC 9421 ED25519</span>
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-[#0D121C] px-3.5 py-1.5 text-xs font-medium text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span>AI Traffic Control for Website Owners, Stores &amp; Publishers</span>
             </div>
 
-            <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-6xl sm:leading-[1.08]">
-              Don&apos;t Block the Agentic Web.{' '}
-              <span className="text-emerald-400">Govern It.</span>
+            <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-6xl sm:leading-[1.1]">
+              Know Which Visitors Are Human—
+              <span className="text-emerald-400">and Which Are AI.</span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Legacy WAFs force a broken binary choice: serve hostile CAPTCHAs to humans or let
-              stealth AI scrapers drain your origin. AgenDetect&apos;s sub-10ms 3-tier control plane
-              distinguishes{' '}
-              <span className="font-medium text-[#38BDF8]">Humans</span>,{' '}
-              <span className="font-medium text-[#10B981]">RFC-9421 Verified AI Agents</span>,{' '}
-              <span className="font-medium text-[#F59E0B]">Stealth Crawlers</span>, and{' '}
-              <span className="font-medium text-[#F43F5E]">Rotating Scraper Swarms</span>.
+              AI agents now make up half of web traffic. AgenDetect lets real customers browse with{' '}
+              <span className="font-semibold text-white">zero CAPTCHAs</span>, welcomes helpful AI
+              assistants like ChatGPT and Perplexity, and blocks sneaky scrapers from stealing your
+              content or slowing down your site.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-              <Link
-                href="/dashboard"
-                className="group inline-flex items-center gap-2.5 rounded-xl border border-emerald-400/50 bg-emerald-500/20 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_30px_rgba(16,185,129,0.2)] transition-all hover:border-emerald-400 hover:bg-emerald-500/30"
-              >
-                <ShieldCheck className="h-4 w-4 text-emerald-300" />
-                <span>Open Live Control Plane</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-
               <a
-                href="#sandbox"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0D121C] px-5 py-3.5 text-sm font-semibold text-slate-200 transition-colors hover:border-white/25 hover:bg-white/[0.06]"
+                href="#waitlist"
+                className="group inline-flex items-center gap-2.5 rounded-xl border border-emerald-400/50 bg-emerald-500/20 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_30px_rgba(16,185,129,0.18)] transition-all hover:border-emerald-400 hover:bg-emerald-500/30"
               >
-                <Zap className="h-4 w-4 text-amber-400" />
-                <span>Run Live Edge Duel</span>
+                <span>Protect Your Website Free</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </a>
 
               <Link
-                href="/docs"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-transparent px-5 py-3.5 text-sm font-medium text-slate-300 transition-colors hover:border-white/20 hover:text-white"
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0D121C] px-5 py-3.5 text-sm font-semibold text-slate-200 transition-colors hover:border-white/25 hover:bg-white/[0.06]"
               >
-                <FileCode2 className="h-4 w-4 text-sky-400" />
-                <span>RFC-9421 Self-ID Spec</span>
+                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                <span>Explore Live Dashboard</span>
               </Link>
             </div>
           </div>
 
-          {/* LIVE TELEMETRY POSTURE BAR WIRED TO /api/overview */}
-          <div className="panel-card mx-auto mt-14 max-w-5xl rounded-2xl p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
-              <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
-                <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
-                <span>LIVE CONTROL PLANE TELEMETRY</span>
-                <span className="text-slate-500">•</span>
-                <span className="text-slate-400">
-                  {overview?.demo_fallback ? 'Seeded Demo Stream' : 'Connected to Redis + Edge'}
-                </span>
+          {/* SIMPLE LIVE SNAPSHOT */}
+          <div className="panel-card mx-auto mt-14 max-w-4xl rounded-2xl p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                <span>Live Demo Traffic Breakdown</span>
               </div>
-              <a
-                href={demoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs text-sky-400 hover:underline"
-              >
-                <span>Target: demo.agendetect.com</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
+              <Link href="/dashboard" className="text-xs font-medium text-emerald-400 hover:underline">
+                Open full dashboard →
+              </Link>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-white/[0.06] bg-[#070A10] p-3.5">
-                <div className="text-[11px] font-medium text-slate-400">Requests Governed</div>
-                <div className="mt-1 font-mono text-2xl font-bold text-white">
+                <div className="text-xs text-slate-400">Visits Checked</div>
+                <div className="mt-1 text-2xl font-bold text-white">
                   {totals ? totals.total_requests.toLocaleString() : '148,920'}
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-slate-400">
-                  Zero CAPTCHAs served
-                </div>
+                <div className="mt-0.5 text-[11px] text-slate-400">0 CAPTCHAs shown</div>
               </div>
 
               <div className="rounded-xl border border-white/[0.06] bg-[#070A10] p-3.5">
-                <div className="text-[11px] font-medium text-slate-400">Tier 1 Edge Latency</div>
-                <div className="mt-1 font-mono text-2xl font-bold text-emerald-400">
-                  {totals && totals.avg_latency_us > 0 ? `${totals.avg_latency_us} µs` : '492 µs'}
+                <div className="text-xs text-slate-400">Real Humans</div>
+                <div className="mt-1 text-2xl font-bold text-[#38BDF8]">
+                  {totals ? `${pct(totals.human)}%` : '43%'}
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-emerald-300/80">
-                  &lt;1.0 ms inline budget
-                </div>
+                <div className="mt-0.5 text-[11px] text-slate-400">Instant access</div>
               </div>
 
               <div className="rounded-xl border border-white/[0.06] bg-[#070A10] p-3.5">
-                <div className="text-[11px] font-medium text-slate-400">Active Swarm Clusters</div>
-                <div className="mt-1 font-mono text-2xl font-bold text-rose-400">
-                  {overview ? overview.clusters.length : 3}
+                <div className="text-xs text-slate-400">Trusted AI</div>
+                <div className="mt-1 text-2xl font-bold text-emerald-400">
+                  {totals ? `${pct(totals.verified_agent)}%` : '20%'}
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-rose-300/80">
-                  JA4 + WebGL fan-out
-                </div>
+                <div className="mt-0.5 text-[11px] text-slate-400">Allowed &amp; paced</div>
               </div>
 
               <div className="rounded-xl border border-white/[0.06] bg-[#070A10] p-3.5">
-                <div className="text-[11px] font-medium text-slate-400">Tier 3 LLM Verdicts</div>
-                <div className="mt-1 font-mono text-2xl font-bold text-violet-400">
-                  {totals ? totals.tier3_adjudications.toLocaleString() : '1,842'}
+                <div className="text-xs text-slate-400">Unwanted Bots</div>
+                <div className="mt-1 text-2xl font-bold text-rose-400">
+                  {totals
+                    ? `${pct(totals.unverified_agent) + pct(totals.scraper_swarm)}%`
+                    : '37%'}
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-violet-300/80">
-                  Async RTX Ollama
-                </div>
+                <div className="mt-0.5 text-[11px] text-slate-400">Filtered automatically</div>
               </div>
             </div>
 
-            {/* 4-Class Traffic Distribution Strip */}
             <div className="mt-5">
               <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/[0.05]">
                 <div
@@ -309,22 +256,153 @@ export default function HomePage() {
                 />
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-4">
-                <div className="flex items-center gap-2 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#38BDF8]" />
-                  <span>Human ({totals ? pct(totals.human) : 43}%)</span>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#38BDF8]" /> Real Humans
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" /> Trusted AI Assistants
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" /> Disguised Bots
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#F43F5E]" /> Scraper Swarms
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* NOT ALL BOTS ARE THE SAME — 4 SIMPLE CARDS */}
+      <section className="border-b border-white/[0.08] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              Smarter Than Old Bot Blockers
+            </div>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Stop Bad Scrapers Without Blocking Good AI
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+              Old security tools treat every bot the same—either blocking AI search assistants you
+              actually want, or forcing real customers to click traffic lights. AgenDetect separates
+              your visitors into four clear groups:
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-5 sm:grid-cols-2">
+            {TRAFFIC_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div key={card.title} className="panel-card rounded-2xl p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#070A10]">
+                        <Icon className={`h-5 w-5 ${card.iconColor}`} />
+                      </div>
+                      <h3 className="text-lg font-semibold text-white">{card.title}</h3>
+                    </div>
+                    <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${card.color}`}>
+                      {card.tag}
+                    </span>
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-slate-300">{card.description}</p>
                 </div>
-                <div className="flex items-center gap-2 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#10B981]" />
-                  <span>Verified Agent ({totals ? pct(totals.verified_agent) : 20}%)</span>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS IN 3 SIMPLE STEPS */}
+      <section id="how-it-works" className="border-b border-white/[0.08] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+                2-Minute Setup
+              </div>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Up and Running in Three Simple Steps
+              </h2>
+
+              <div className="mt-8 space-y-6">
+                <div className="flex gap-4">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-sm font-bold text-emerald-300">
+                    1
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-white">
+                      Paste one line onto your website
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-400">
+                      Works with Shopify, WordPress, Next.js, Webflow, or any custom site. Starts in
+                      safe <span className="text-slate-200 font-medium">Preview Mode</span> so
+                      nothing is blocked until you flip the switch.
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]" />
-                  <span>Stealth Agent ({totals ? pct(totals.unverified_agent) : 15}%)</span>
+
+                <div className="flex gap-4">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sky-400/40 bg-sky-500/15 text-sm font-bold text-sky-300">
+                    2
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-white">
+                      See every AI bot visiting your pages
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-400">
+                      Watch a live, plain-English feed showing which pages AI assistants and
+                      scrapers are reading—and how much bandwidth they use.
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#F43F5E]" />
-                  <span>Scraper Swarm ({totals ? pct(totals.scraper_swarm) : 22}%)</span>
+
+                <div className="flex gap-4">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-violet-400/40 bg-violet-500/15 text-sm font-bold text-violet-300">
+                    3
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-white">
+                      Choose your rules in one click
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-400">
+                      Allow trusted AI search bots, serve them fast text-only pages, or block
+                      content scrapers automatically.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4 lg:col-span-6">
+              <CodeBlock
+                title="1-Line Website Install"
+                language="html"
+                code={`<!-- Paste inside your site's <head> -->
+<script src="https://edge.agendetect.com/_ag/agent-guard.js" defer></script>`}
+              />
+
+              <div className="panel-card rounded-2xl p-5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+                  <Sliders className="h-4 w-4 text-emerald-400" />
+                  <span>You Stay in Full Control</span>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2.5 text-center text-xs">
+                  <div className="rounded-xl border border-white/[0.07] bg-[#070A10] p-3">
+                    <div className="font-semibold text-white">Preview Mode</div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">Watch traffic safely</div>
+                  </div>
+                  <div className="rounded-xl border border-white/[0.07] bg-[#070A10] p-3">
+                    <div className="font-semibold text-emerald-300">Lite Pages</div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">85% lower server load</div>
+                  </div>
+                  <div className="rounded-xl border border-white/[0.07] bg-[#070A10] p-3">
+                    <div className="font-semibold text-rose-300">Auto-Block</div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">Stop scraper theft</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -332,20 +410,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* LIVE INTERACTIVE VISITOR TELEMETRY SANDBOX */}
-      <section id="sandbox" className="border-b border-white/[0.08] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
-              Interactive Telemetry &amp; Edge Verification Sandbox
+      {/* LIVE INTERACTIVE TEST */}
+      <section id="live-test" className="border-b border-white/[0.08] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <div className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+              Try It Live
             </div>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              See What Tier-1 Edge Sees on Your Session—Right Now
+              See It Working in Real Time
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
-              Our lightweight 6 KB non-blocking beacon (<code className="font-mono text-slate-200">/_ag/agent-guard.js</code>)
-              quantifies pointer trajectory entropy and WebGL hardware integrity in real time, while
-              our Go Edge verifies Ed25519 RFC 9421 agent signatures in under 500 microseconds.
+              AgenDetect already verified your browser with zero popups. Try the one-click test
+              below to see how it handles a sneaky scraper versus a trusted AI assistant.
             </p>
           </div>
 
@@ -355,277 +432,46 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3-TIER PIPELINE ARCHITECTURE INTERACTIVE SECTION */}
-      <section id="architecture" className="border-b border-white/[0.08] bg-[#070A10] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">
-              3-Tier Detection &amp; Governance Pipeline
-            </div>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Microsecond Inline Speed. Graph + LLM Depth Off the Critical Path.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
-              Running an LLM on every HTTP request destroys latency and unit economics. AgenDetect
-              resolves ~88% of traffic at Tier 1 in &lt;1ms, catches rotating proxy swarms via Tier 2
-              Memgraph fan-out, and invokes Tier 3 GPU LLMs strictly on the ambiguous{' '}
-              <code className="font-mono text-violet-300">0.40–0.75</code> risk band.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-8 lg:grid-cols-12">
-            {/* Left: Interactive Tier Selector Cards */}
-            <div className="space-y-3.5 lg:col-span-5">
-              {TIER_DETAILS.map((tier, idx) => {
-                const active = selectedTier === idx;
-                return (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    onClick={() => setSelectedTier(idx)}
-                    className={`w-full rounded-2xl border p-5 text-left transition-all ${
-                      active
-                        ? 'border-white/25 bg-[#0D121C] shadow-lg'
-                        : 'border-white/[0.08] bg-[#0D121C]/50 hover:border-white/15'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span
-                        className="font-mono text-[11px] font-semibold uppercase tracking-wider"
-                        style={{ color: tier.color }}
-                      >
-                        {tier.badge}
-                      </span>
-                      <span
-                        className="h-2.5 w-2.5 rounded-full"
-                        style={{
-                          backgroundColor: active ? tier.color : 'rgba(255,255,255,0.15)',
-                        }}
-                      />
-                    </div>
-                    <h3 className="mt-2 text-base font-semibold text-white">{tier.title}</h3>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {tier.metrics.map((m) => (
-                        <span
-                          key={m}
-                          className="rounded border border-white/[0.08] bg-[#070A10] px-2 py-0.5 font-mono text-[11px] text-slate-300"
-                        >
-                          {m}
-                        </span>
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right: Deep Architectural Inspector Panel */}
-            <div className="panel-card flex flex-col justify-between rounded-2xl p-6 sm:p-8 lg:col-span-7">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
-                  <div className="flex items-center gap-2.5">
-                    {selectedTier === 0 && <Cpu className="h-5 w-5 text-emerald-400" />}
-                    {selectedTier === 1 && <GitBranch className="h-5 w-5 text-sky-400" />}
-                    {selectedTier === 2 && <BrainCircuit className="h-5 w-5 text-violet-400" />}
-                    <span
-                      className="font-mono text-xs font-semibold uppercase"
-                      style={{ color: TIER_DETAILS[selectedTier].color }}
-                    >
-                      {TIER_DETAILS[selectedTier].badge}
-                    </span>
-                  </div>
-                  <Link
-                    href="/dashboard"
-                    className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 hover:text-white"
-                  >
-                    <span>Inspect Live in Control Plane</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-
-                <h3 className="mt-5 text-xl font-bold text-white">
-                  {TIER_DETAILS[selectedTier].title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  {TIER_DETAILS[selectedTier].summary}
-                </p>
-
-                <div className="mt-6 space-y-2.5">
-                  {TIER_DETAILS[selectedTier].actions.map((act) => (
-                    <div
-                      key={act}
-                      className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-[#070A10] p-3 text-xs text-slate-200"
-                    >
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0"
-                        style={{ color: TIER_DETAILS[selectedTier].color }}
-                      />
-                      <span>{act}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Risk Score Routing Spectrum Visual */}
-              <div className="mt-8 rounded-xl border border-white/[0.08] bg-[#070A10] p-4">
-                <div className="flex items-center justify-between font-mono text-[11px] text-slate-400">
-                  <span>CONTINUOUS RISK SPECTRUM &amp; TIER 3 ROUTING WINDOW</span>
-                  <span className="text-violet-300">0.40 ≤ score ≤ 0.75 → GPU LLM</span>
-                </div>
-                <div className="mt-3 grid grid-cols-12 overflow-hidden rounded-lg border border-white/10 font-mono text-[10px] font-semibold">
-                  <div className="col-span-5 bg-sky-500/20 py-2 text-center text-sky-300">
-                    0.00–0.39 ALLOW
-                  </div>
-                  <div className="col-span-4 border-x border-violet-400/40 bg-violet-500/25 py-2 text-center text-violet-200">
-                    0.40–0.75 TIER 3 LLM
-                  </div>
-                  <div className="col-span-3 bg-rose-500/25 py-2 text-center text-rose-300">
-                    0.76–1.00 SWARM
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SELF-IDENTIFICATION PROTOCOL SECTION */}
-      <section id="protocol" className="border-b border-white/[0.08] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">
-                RFC 9421 Ed25519 Agent Identity
-              </div>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
-                Cryptographic Passports for Honest AI Agents
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                User-Agents are trivially spoofed, and IP allowlists break in elastic cloud runtimes.
-                AgenDetect implements stateless Ed25519 HTTP Message Signatures so legitimate RAG,
-                search, and shopping agents authenticate in microseconds—while publishers enforce
-                declared RPS budgets and serve clean{' '}
-                <code className="font-mono text-emerald-300">SERVE_LITE</code> Markdown.
-              </p>
-
-              <div className="mt-6 space-y-3 text-xs text-slate-300">
-                <div className="flex items-center gap-2.5">
-                  <KeyRound className="h-4 w-4 text-emerald-400" />
-                  <span>Stateless 64-byte Ed25519 signature with 300-second replay protection</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Layers className="h-4 w-4 text-sky-400" />
-                  <span>
-                    <code className="font-mono text-sky-300">X-AgenDetect-Mode: lite</code> cuts HTML
-                    bloat &amp; LLM token ingestion cost by 85%+
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Network className="h-4 w-4 text-violet-400" />
-                  <span>
-                    Machine-readable policy discovery at{' '}
-                    <a
-                      href="/.well-known/agent-policy.json"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-mono text-violet-300 underline"
-                    >
-                      /.well-known/agent-policy.json
-                    </a>
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link
-                  href="/dashboard?tab=registry"
-                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25"
-                >
-                  <Sparkles className="h-4 w-4" />
-                  <span>Mint Live Ed25519 Agent Keypair</span>
-                </Link>
-                <Link
-                  href="/docs#self-id"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0D121C] px-4 py-2.5 text-xs font-medium text-slate-200 hover:border-white/20"
-                >
-                  <span>Full Protocol Docs</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <CodeBlock
-                title="RFC 9421 Signed Agent Request & Edge Decision Headers"
-                language="http"
-                code={`GET /catalog/gpu-clusters?page=1 HTTP/2
-Host: demo.agendetect.com
-User-Agent: PerplexityBot-Verified/2.0
-Accept: text/markdown, application/json;q=0.9
-Agent-Identity: eyJhZ2VudF9pZCI6ImFnX3BlcnBsZXhpdHlfdmVyaWZpZWQiLCJvcGVyYXRvciI6IlBlcnBsZXhpdHkgQUkiLCJhZ2VudF9uYW1lIjoiUGVycGxleGl0eUJvdC1WZXJpZmllZC8yLjAiLCJwdXJwb3NlIjoicmFnX2dyb3VuZGluZyIsIm1heF9ycHMiOjE1LCJ0cyI6MTc5ODE4MzgwMCwibm9uY2UiOiJhMWIyYzNkNCJ9
-Agent-Signature: 8mK1r2vN5xQpL9zW4cT7bY0hJ3dF6gS1aE8uI2oP5nM7vC4xZ9lK3jH6gF2dS8aQ1wE4rT7yU0iO3pL6kM9nBw
-
-HTTP/2 200 OK
-X-AgenDetect-Session: ses_perp_881a2c
-X-AgenDetect-Class: verified_agent
-X-AgenDetect-Score: 0.07
-X-AgenDetect-Action: SERVE_LITE
-X-AgenDetect-Latency-Us: 412`}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* PRICING TIERS + EARLY ACCESS WAITLIST */}
+      {/* SIMPLE PRICING + SIGNUP */}
       <section id="pricing" className="py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
-              Predictable Infrastructure Pricing
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+              Simple Pricing
             </div>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Deploy in Shadow Mode in 60 Seconds
+              Start Free in Preview Mode
             </h2>
             <p className="mt-3 text-sm text-slate-400 sm:text-base">
-              Start with 1-line passive observability, then enforce per-agent governance policies
-              without degrading human conversion rates.
+              See exactly how many AI agents and scrapers are visiting your website before paying a
+              cent.
             </p>
           </div>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            {/* Starter */}
+            {/* Free */}
             <div className="panel-card flex flex-col justify-between rounded-2xl p-6">
               <div>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-semibold text-white">Starter</h3>
-                  <span className="rounded border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
-                    Developers
-                  </span>
-                </div>
+                <h3 className="text-base font-semibold text-white">Free</h3>
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className="font-mono text-4xl font-bold text-white">$0</span>
+                  <span className="text-4xl font-bold text-white">$0</span>
                   <span className="text-xs text-slate-400">/ month</span>
                 </div>
                 <p className="mt-2 text-xs text-slate-400">
-                  Up to 250,000 inspected requests/month for indie sites &amp; AI docs portals.
+                  Great for personal websites, blogs, and small projects.
                 </p>
                 <ul className="mt-6 space-y-2.5 text-xs text-slate-300">
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-emerald-400" />
-                    <span>Tier 1 Go Fast Edge + <code className="font-mono">agent-guard.js</code> beacon</span>
+                    <span>Up to 250,000 visits / month</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-emerald-400" />
-                    <span>RFC 9421 Ed25519 Verified Agent directory</span>
+                    <span>Live human vs. AI traffic dashboard</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-emerald-400" />
-                    <span>Shadow Mode observability &amp; live SSE feed</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-400" />
-                    <span>24-hour rolling telemetry retention</span>
+                    <span>Safe Preview Mode &amp; basic bot blocking</span>
                   </li>
                 </ul>
               </div>
@@ -633,46 +479,42 @@ X-AgenDetect-Latency-Us: 412`}
                 href="/dashboard?tab=registry"
                 className="mt-8 block rounded-xl border border-white/15 bg-white/[0.04] py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-white/[0.09]"
               >
-                Deploy Free Snippet
+                Get Free Snippet
               </Link>
             </div>
 
-            {/* Growth */}
+            {/* Pro */}
             <div className="relative flex flex-col justify-between rounded-2xl border border-emerald-500/45 bg-[#0D121C] p-6 shadow-[0_0_35px_rgba(16,185,129,0.1)]">
               <div>
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-semibold text-white">Growth</h3>
-                  <span className="rounded border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+                  <h3 className="text-base font-semibold text-white">Pro</h3>
+                  <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
                     Most Popular
                   </span>
                 </div>
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className="font-mono text-4xl font-bold text-white">$99</span>
+                  <span className="text-4xl font-bold text-white">$99</span>
                   <span className="text-xs text-slate-400">/ month</span>
                 </div>
                 <p className="mt-2 text-xs text-slate-400">
-                  Up to 10M requests/month with full Memgraph swarm clustering &amp; GPU LLM verdicts.
+                  For growing online stores, SaaS apps, and content sites.
                 </p>
                 <ul className="mt-6 space-y-2.5 text-xs text-slate-200">
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-emerald-400" />
-                    <span>Everything in Starter, up to 10M req/mo</span>
+                    <span>Up to 10M visits / month</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-emerald-400" />
-                    <span>Tier 2 Memgraph 2-hop Swarm Fan-Out Subgraph</span>
+                    <span>Automatic rotating-IP scraper protection</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-emerald-400" />
-                    <span>Tier 3 Async GPU LLM Ambiguous-Band Adjudicator</span>
+                    <span>Custom rules for ChatGPT, Claude &amp; Perplexity</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-emerald-400" />
-                    <span><code className="font-mono text-emerald-300">SERVE_LITE</code> Markdown Negotiation &amp; Tarpit controls</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-400" />
-                    <span>1-Click Ground-Truth Operator Feedback loop</span>
+                    <span>Lightweight AI page mode (85% lower server load)</span>
                   </li>
                 </ul>
               </div>
@@ -680,41 +522,32 @@ X-AgenDetect-Latency-Us: 412`}
                 href="#waitlist"
                 className="mt-8 block rounded-xl border border-emerald-400/50 bg-emerald-500/20 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-emerald-500/30"
               >
-                Start Growth Trial
+                Start Free Trial
               </a>
             </div>
 
-            {/* Enterprise */}
+            {/* Business */}
             <div className="panel-card flex flex-col justify-between rounded-2xl p-6">
               <div>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-semibold text-white">Enterprise</h3>
-                  <span className="rounded border border-violet-400/30 bg-violet-500/10 px-2.5 py-0.5 font-mono text-[11px] text-violet-300">
-                    High Scale
-                  </span>
-                </div>
+                <h3 className="text-base font-semibold text-white">Business</h3>
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className="font-mono text-4xl font-bold text-white">Custom</span>
+                  <span className="text-4xl font-bold text-white">Custom</span>
                 </div>
                 <p className="mt-2 text-xs text-slate-400">
-                  For high-volume publishers, commerce marketplaces, and AI data licensing platforms.
+                  For high-volume media publishers, marketplaces, and enterprises.
                 </p>
                 <ul className="mt-6 space-y-2.5 text-xs text-slate-300">
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-violet-400" />
-                    <span>Unlimited requests &amp; multi-region Anycast Go Edge</span>
+                    <span>Unlimited traffic &amp; multi-site management</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-violet-400" />
-                    <span>Dedicated Memgraph cluster + private VPC GPU LLM</span>
+                    <span>Paid access &amp; licensing controls for AI crawlers</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-violet-400" />
-                    <span>Per-agent metered billing &amp; tollgate webhooks</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-violet-400" />
-                    <span>SOC 2 Type II, SSO/SAML &amp; 99.99% uptime SLA</span>
+                    <span>Dedicated onboarding, SSO &amp; 99.99% SLA</span>
                   </li>
                 </ul>
               </div>
@@ -722,28 +555,26 @@ X-AgenDetect-Latency-Us: 412`}
                 href="#waitlist"
                 className="mt-8 block rounded-xl border border-white/15 bg-white/[0.04] py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-white/[0.09]"
               >
-                Request Architecture Review
+                Talk to Us
               </a>
             </div>
           </div>
 
-          {/* EARLY ACCESS WAITLIST FORM */}
+          {/* EARLY ACCESS FORM */}
           <div
             id="waitlist"
             className="panel-card mx-auto mt-14 max-w-3xl rounded-2xl p-6 sm:p-8"
           >
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div>
-                <h3 className="text-lg font-bold text-white">
-                  Founder Early-Access &amp; Design Partner Onboarding
-                </h3>
+                <h3 className="text-lg font-bold text-white">Get Early Access for Your Website</h3>
                 <p className="mt-1 text-xs text-slate-400">
-                  Get dedicated onboarding for your domain or verified agent fleet directly with the
-                  engineering team.
+                  Enter your domain and we&apos;ll help you set up free AI traffic visibility in
+                  minutes.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300">
-                <Lock className="h-3 w-3" /> SOC2-Ready Architecture
+              <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
+                <Sparkles className="h-3 w-3" /> Free 2-minute install
               </span>
             </div>
 
@@ -751,81 +582,73 @@ X-AgenDetect-Latency-Us: 412`}
               <div className="mt-6 flex items-center gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-sm text-emerald-200">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
                 <div>
-                  <div className="font-semibold text-white">
-                    You&apos;re on the priority onboarding queue (#{waitlistStatus.queueSize || 143}).
-                  </div>
+                  <div className="font-semibold text-white">You&apos;re on the list!</div>
                   <div className="mt-0.5 text-xs text-emerald-300/90">
-                    Want to test immediately? You can register a domain or mint a live Ed25519 keypair
-                    right now in the{' '}
-                    <Link href="/dashboard?tab=registry" className="underline font-semibold">
-                      Live Control Plane
-                    </Link>
-                    .
+                    Want to explore right away? Check out the{' '}
+                    <Link href="/dashboard" className="font-semibold underline">
+                      Live Dashboard
+                    </Link>{' '}
+                    to see AgenDetect in action.
                   </div>
                 </div>
               </div>
             ) : (
               <form onSubmit={submitWaitlist} className="mt-6 grid gap-4 sm:grid-cols-12">
                 <div className="sm:col-span-4">
-                  <label className="block font-mono text-[11px] text-slate-400">Work Email *</label>
+                  <label className="block text-xs text-slate-400">Work Email *</label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="founder@company.com"
+                    placeholder="you@yourcompany.com"
                     className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#070A10] px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
 
                 <div className="sm:col-span-4">
-                  <label className="block font-mono text-[11px] text-slate-400">
-                    Primary Domain
-                  </label>
+                  <label className="block text-xs text-slate-400">Your Website</label>
                   <input
                     type="text"
                     value={domain}
                     onChange={(e) => setDomain(e.target.value)}
-                    placeholder="docs.company.com"
+                    placeholder="yourstore.com"
                     className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#070A10] px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
 
                 <div className="sm:col-span-4">
-                  <label className="block font-mono text-[11px] text-slate-400">
-                    Monthly HTTP Volume
-                  </label>
+                  <label className="block text-xs text-slate-400">Monthly Visitors</label>
                   <select
                     value={monthlyReqs}
                     onChange={(e) => setMonthlyReqs(e.target.value)}
                     className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#070A10] px-3.5 py-2.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
                   >
-                    <option value="<250k">&lt; 250k req / mo</option>
-                    <option value="250k-1m">250k – 1M req / mo</option>
-                    <option value="1m-10m">1M – 10M req / mo</option>
-                    <option value="10m-100m">10M – 100M req / mo</option>
-                    <option value="100m+">100M+ req / mo</option>
+                    <option value="<250k">Under 250,000 / mo</option>
+                    <option value="250k-1m">250,000 – 1M / mo</option>
+                    <option value="1m-10m">1M – 10M / mo</option>
+                    <option value="10m+">10M+ / mo</option>
                   </select>
                 </div>
 
                 {waitlistStatus.error && (
-                  <div className="sm:col-span-12 text-xs text-rose-400">
-                    {waitlistStatus.error}
-                  </div>
+                  <div className="sm:col-span-12 text-xs text-rose-400">{waitlistStatus.error}</div>
                 )}
 
-                <div className="sm:col-span-12 flex items-center justify-between pt-1">
+                <div className="sm:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-1">
                   <span className="text-xs text-slate-500">
-                    Instant sandbox &amp; live Control Plane available without signup.
+                    No credit card required. Technical docs available at{' '}
+                    <Link href="/docs" className="text-slate-300 underline hover:text-white">
+                      /docs
+                    </Link>
+                    .
                   </span>
                   <button
                     type="submit"
                     disabled={waitlistStatus.submitting}
                     className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/45 bg-emerald-500/20 px-5 py-2.5 text-xs font-semibold text-white transition-all hover:bg-emerald-500/30 disabled:opacity-50"
                   >
-                    <span>
-                      {waitlistStatus.submitting ? 'Reserving Access...' : 'Request Founder Access'}
-                    </span>
+                    <span>{waitlistStatus.submitting ? 'Submitting...' : 'Get Early Access'}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -837,35 +660,23 @@ X-AgenDetect-Latency-Us: 412`}
 
       {/* FOOTER */}
       <footer className="border-t border-white/[0.08] bg-[#070A10] py-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
-          <BrandMark />
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
+          <BrandMark compact />
           <div className="flex flex-wrap items-center gap-6 text-xs text-slate-400">
-            <Link href="/docs" className="hover:text-white">
-              Protocol Docs
+            <Link href="/#how-it-works" className="hover:text-white">
+              How It Works
             </Link>
             <Link href="/dashboard" className="hover:text-white">
-              Live Control Plane
+              Live Dashboard
             </Link>
-            <a
-              href="/.well-known/agent-policy.json"
-              target="_blank"
-              rel="noreferrer"
-              className="font-mono hover:text-emerald-400"
-            >
-              /.well-known/agent-policy.json
-            </a>
-            <a
-              href={demoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-sky-400"
-            >
-              Protected Demo Store
+            <Link href="/docs" className="hover:text-white">
+              Developer Docs
+            </Link>
+            <a href={demoUrl} target="_blank" rel="noreferrer" className="hover:text-sky-400">
+              Demo Store
             </a>
           </div>
-          <div className="font-mono text-xs text-slate-500">
-            © 2026 AgenDetect Inc. • Sub-10ms Agentic Web Governance
-          </div>
+          <div className="text-xs text-slate-500">© 2026 AgenDetect</div>
         </div>
       </footer>
     </div>
