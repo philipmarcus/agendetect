@@ -9,8 +9,9 @@ applications:
             - npm ci
         build:
           commands:
+            - env | grep -E '^(AG_AWS_|AG_S3_|ADMIN_TOKEN=|WORKER_SHARED_SECRET=|AGENT_)' > .env.production || true
             - npm run build
-            - if [ -d .next/standalone ]; then cp -R ./shared .next/standalone/shared; fi
+            - if [ -d .next/standalone ]; then cp -R ./shared .next/standalone/shared; cp .env.production .next/standalone/.env.production || true; fi
       artifacts:
         baseDirectory: .next
         files:

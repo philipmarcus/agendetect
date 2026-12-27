@@ -8,7 +8,7 @@ REMOTE_HOST="${REMOTE_HOST:-disordr@192.168.0.192}"
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519_quantbot}"
 REMOTE_DIR="${REMOTE_DIR:-/opt/agendetect}"
 LOCAL_ON_SERVER="${LOCAL_ON_SERVER:-0}"
-CLOUD_API_URL="${CLOUD_API_URL:-https://main.d2k6koyki9kq5u.amplifyapp.com}"
+CLOUD_API_URL="${CLOUD_API_URL:-https://production.d2k6koyki9kq5u.amplifyapp.com,https://agendetect.com}"
 WORKER_SHARED_SECRET="${WORKER_SHARED_SECRET:-ag_rtx_worker_2026_9c4e1b}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
