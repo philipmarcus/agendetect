@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { submitWorkerVerdict } from '@/lib/cloud-engine';
+import { canUseRedisWorkerBridge, submitRedisWorkerVerdict } from '@/lib/redis-worker-bridge';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -64,6 +65,21 @@ export async function POST(request: Request) {
     rule_hint: body.rule_hint,
     recommended_action: body.recommended_action,
   };
+
+  if (await canUseRedisWorkerBridge()) {
+    const redisRes = await submitRedisWorkerVerdict({
+      job_id: jobId || `job_direct_${Date.now()}`,
+      session_id: sessionId || jobId,
+      verdict: verdictObj,
+      model: body.model || request.headers.get('x-worker-model') || 'gemma4:12b',
+      gpu_name: body.gpu_name || request.headers.get('x-worker-gpu') || 'NVIDIA GeForce RTX 3080',
+      latency_ms: body.latency_ms,
+      worker_id: body.worker_id || request.headers.get('x-worker-id') || 'rtx3080-home-01',
+    });
+    if (redisRes) {
+      return NextResponse.json({ ok: true, ...redisRes });
+    }
+  }
 
   const result = await submitWorkerVerdict({
     job_id: jobId || `job_direct_${Date.now()}`,

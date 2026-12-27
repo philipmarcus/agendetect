@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { pollAndLeaseWorkerJobs } from '@/lib/cloud-engine';
+import { canUseRedisWorkerBridge, pollRedisWorkerJobs } from '@/lib/redis-worker-bridge';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -27,6 +28,17 @@ export async function GET(request: Request) {
   const workerId = (request.headers.get('x-worker-id') || 'rtx3080-home-01').trim();
   const gpuName = (request.headers.get('x-worker-gpu') || 'NVIDIA GeForce RTX 3080').trim();
   const ollamaModel = (request.headers.get('x-worker-model') || 'gemma4:12b').trim();
+
+  if (await canUseRedisWorkerBridge()) {
+    const redisJobs = await pollRedisWorkerJobs({
+      worker_id: workerId,
+      gpu_name: gpuName,
+      ollama_model: ollamaModel,
+    });
+    if (redisJobs) {
+      return NextResponse.json({ ok: true, jobs: redisJobs });
+    }
+  }
 
   const leased = await pollAndLeaseWorkerJobs({
     worker_id: workerId,

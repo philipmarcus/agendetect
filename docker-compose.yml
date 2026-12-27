@@ -3,7 +3,7 @@ services:
     image: redis:7-alpine
     container_name: agendetect-redis
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "2gb", "--maxmemory-policy", "allkeys-lru"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
     ports:
       - "127.0.0.1:6380:6379"
     volumes:
@@ -20,7 +20,7 @@ services:
     image: memgraph/memgraph:latest
     container_name: agendetect-memgraph
     restart: unless-stopped
-    command: ["--bolt-port=7687", "--memory-limit=4096", "--storage-snapshot-interval-sec=300"]
+    command: ["--bolt-port=7687", "--memory-limit=1024", "--storage-snapshot-interval-sec=300"]
     ports:
       - "127.0.0.1:7687:7687"
     volumes:
