@@ -1,0 +1,21 @@
+version: 1
+applications:
+  - appRoot: dashboard
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - cp -R ../shared ./shared
+            - npm ci
+        build:
+          commands:
+            - npm run build
+            - if [ -d .next/standalone ]; then cp -R ./shared .next/standalone/shared; fi
+      artifacts:
+        baseDirectory: .next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
+          - .next/cache/**/*
