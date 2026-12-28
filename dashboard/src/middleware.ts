@@ -14,37 +14,25 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(`https://${bareDomain}${pathname}${search}`, 308);
   }
 
-  const isDemoStorePath =
-    pathname === '/demo-store' || (host.startsWith('demo.') && pathname === '/');
-
-  if (isDemoStorePath) {
-    const formatParam = (request.nextUrl.searchParams.get('format') || '').toLowerCase();
-    const acceptHeader = (request.headers.get('accept') || '').toLowerCase();
-    const agMode = (request.headers.get('x-agendetect-mode') || '').toLowerCase();
-
-    if (
-      formatParam === 'lite' ||
-      formatParam === 'markdown' ||
-      acceptHeader.includes('text/markdown') ||
-      agMode === 'lite'
-    ) {
-      const liteUrl = request.nextUrl.clone();
-      liteUrl.pathname = '/api/demo-lite';
-      return NextResponse.rewrite(liteUrl);
-    }
+  // MCP subdomain routing: mcp.agendetect.com/ or mcp.agendetect.com/mcp -> /api/mcp
+  if (host.startsWith('mcp.') && (pathname === '/' || pathname === '/mcp')) {
+    const mcpUrl = request.nextUrl.clone();
+    mcpUrl.pathname = '/api/mcp';
+    return NextResponse.rewrite(mcpUrl);
   }
 
-  // Subdomain routing on agendetect.com
-  if (host.startsWith('demo.') && pathname === '/') {
-    const demoUrl = request.nextUrl.clone();
-    demoUrl.pathname = '/demo-store';
-    return NextResponse.rewrite(demoUrl);
-  }
-
+  // Console subdomain routing: app.agendetect.com/ -> /dashboard
   if (host.startsWith('app.') && pathname === '/') {
     const appUrl = request.nextUrl.clone();
     appUrl.pathname = '/dashboard';
     return NextResponse.rewrite(appUrl);
+  }
+
+  // Legacy demo subdomain routing if visited
+  if (host.startsWith('demo.') && pathname === '/') {
+    const demoUrl = request.nextUrl.clone();
+    demoUrl.pathname = '/demo-store';
+    return NextResponse.rewrite(demoUrl);
   }
 
   return NextResponse.next();

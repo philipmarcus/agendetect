@@ -51,6 +51,16 @@ agendetect.com, www.agendetect.com, app.agendetect.com {
 	}
 }
 
+# Dedicated MCP Server Endpoint (Claude Code / Cursor / Antigravity Streamable HTTP)
+mcp.agendetect.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3100 {
+		flush_interval -1
+		header_up X-Real-IP {remote_host}
+		header_up X-HTTP-Proto {proto}
+	}
+}
+
 # Dedicated Edge Decision & Beacon Ingress Domain for Customer Websites
 edge.agendetect.com {
 	encode zstd gzip

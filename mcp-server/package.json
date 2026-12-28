@@ -1,0 +1,27 @@
+{
+  "name": "agendetect-mcp",
+  "version": "2.0.0",
+  "description": "Zero-dependency MCP stdio bridge for AgenDetect Cloud — instant hosting for agentic-coded apps with Human-in-the-Loop approval.",
+  "type": "module",
+  "main": "index.mjs",
+  "bin": {
+    "agendetect-mcp": "./index.mjs"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node test-mcp.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agendetect",
+    "agent-hosting",
+    "hitl",
+    "claude-code",
+    "cursor"
+  ],
+  "license": "MIT"
+}
